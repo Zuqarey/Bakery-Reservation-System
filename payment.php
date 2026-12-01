@@ -2,6 +2,7 @@
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/notification_helpers.php';
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
 function respond($status, $body) {
@@ -180,6 +181,12 @@ try {
     $logStmt->execute();
 
     $conn->commit();
+
+    // Best-effort notifications run only after the order transaction commits.
+    $orderNotice = 'Your order #' . $orderId . ' (' . $receiptNo . ') has been received. Total: RM ' . number_format($total, 2) . '. Status: ' . $paymentStatus . '.';
+    bakeryNotify($conn, 'customer', $customerId, 'Order received', $orderNotice, (string)$customer['email']);
+    bakeryNotifyActiveStaff($conn, 'New customer order', 'Order #' . $orderId . ' from ' . (string)$customer['full_name'] . '. Total RM ' . number_format($total, 2) . '.');
+
     respond(201, [
         'success' => true,
         'orderId' => $orderId,

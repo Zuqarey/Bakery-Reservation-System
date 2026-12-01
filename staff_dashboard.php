@@ -1208,5 +1208,6 @@ if (!$activeStaffRow || strcasecmp(trim((string)$activeStaffRow['status']), 'Act
       lucide.createIcons();
     });
   </script>
+<script src="notifications-widget.js" defer></script>
 </body>
 </html>

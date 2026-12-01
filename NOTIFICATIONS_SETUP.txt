@@ -1,0 +1,56 @@
+COZY BAKE - DATABASE AND NOTIFICATION SETUP
+==========================================
+
+1. BACK UP FIRST
+   In phpMyAdmin select bakery_reservation_system > Export > Quick > SQL.
+   Keep your existing database; do not import the full SQL dump over it.
+
+2. APPLY THE ADDITIVE NOTIFICATION TABLE
+   In phpMyAdmin select bakery_reservation_system > SQL.
+   Open database_notification_migration.sql, copy its contents and execute.
+   This creates only website_notification and does not delete/replace existing data.
+
+3. PRODUCT DATABASE CONNECTION
+   db.php uses XAMPP defaults (localhost / root / blank password / bakery_reservation_system)
+   and supports BAKERY_DB_HOST, BAKERY_DB_USER, BAKERY_DB_PASSWORD, BAKERY_DB_NAME environment
+   overrides. menu.php now queries only columns present in the supplied SQL schema
+   (available_branch was not in that schema) and returns active products from MySQL.
+   Product images use the image_path stored in product and the existing storefront rendering.
+
+4. WEBSITE NOTIFICATIONS
+   notifications.php and notifications-widget.js provide persisted customer/staff
+   notifications. Order and reservation confirmations are stored after successful DB
+   commit/insert. Staff are notified of new orders/reservations. The notification
+   widget appears on the customer pages and staff dashboard.
+   If the migration has not been run, the widget explains what is missing; it does
+   not stop checkout or reservations.
+
+5. EMAIL
+   PHP mail() must have a working mail transport. Copy email_config.php.example to
+   email_config.php and set a sender address you control. Configure SMTP/sendmail
+   in XAMPP's php.ini/sendmail.ini or use a trusted relay. Do not put your email
+   account password in this project. For Gmail, use an app password only in the
+   local mail transport configuration, not in website source code.
+   Email is best-effort: a mail transport failure is logged and will not cancel
+   an order or reservation. Check Apache's PHP error log if delivery fails.
+
+6. TELEGRAM (optional, as requested in the chat)
+   Create a Telegram bot using BotFather, add it to the staff group, and copy
+   telegram_config.php.example to telegram_config.php. Fill bot_token and chat_id.
+   The bot sends staff alerts for new orders/reservations. Keep the token private.
+
+7. TEST
+   - Start Apache and MySQL in XAMPP.
+   - Open the project through http://localhost/Bakery/Bakery-Reservation-System/index.html
+     (not by double-clicking the HTML file).
+   - Check menu products and photos.
+   - Log in as a customer, place a test order, then check website notification,
+     email (after mail transport setup), and Telegram (after bot setup).
+   - Make a test reservation and check the same notification channels.
+   - Check Apache/PHP error log if any external notification channel is not configured.
+
+
+LATEST PRODUCT DATABASE UPDATE
+The supplied product.sql is a PRODUCT-TABLE dump only, not a complete bakery database.
+Import product_catalog_update.sql into the existing bakery_reservation_system database to update products safely.
+It preserves order and order-item records and adds available_branch for branch-specific products.

@@ -1,0 +1,9 @@
+<?php
+// Copy this file to email_config.php and set a real sender address.
+// This only supplies the From header; configure a mail transport in php.ini
+// (XAMPP sendmail or a trusted SMTP relay) for actual delivery.
+return [
+    'from_email' => 'notifications@your-domain.example',
+    'from_name' => 'Cozy Bake'
+];
+?>

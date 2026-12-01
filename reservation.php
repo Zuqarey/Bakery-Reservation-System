@@ -2,6 +2,7 @@
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/notification_helpers.php';
 date_default_timezone_set('Asia/Kuala_Lumpur');
 
 function respond(int $status, array $body): void {
@@ -78,6 +79,15 @@ try {
     $stmt->execute();
 
     $reservationId = (int)$conn->insert_id;
+    // Store website alerts and attempt email without risking the reservation save.
+    $customerInfo = $conn->prepare('SELECT full_name, email FROM customer WHERE customer_id=? LIMIT 1');
+    $customerInfo->bind_param('i', $customerId);
+    $customerInfo->execute();
+    $customerRow = $customerInfo->get_result()->fetch_assoc() ?: ['full_name'=>'Customer','email'=>''];
+    $reservationNotice = 'Reservation RES' . str_pad((string)$reservationId, 5, '0', STR_PAD_LEFT) . ' at ' . $outlet . ' on ' . $date . ' ' . $time . ' for ' . $guests . ' guest(s) has been received. Status: Pending.';
+    bakeryNotify($conn, 'customer', $customerId, 'Reservation received', $reservationNotice, (string)$customerRow['email']);
+    bakeryNotifyActiveStaff($conn, 'New table reservation', 'Reservation RES' . str_pad((string)$reservationId, 5, '0', STR_PAD_LEFT) . ' at ' . $outlet . ' on ' . $date . ' ' . $time . '.');
+
     respond(201, [
         'success' => true,
         'reservation' => [

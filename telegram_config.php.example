@@ -1,0 +1,8 @@
+<?php
+// Copy to telegram_config.php after creating a Telegram bot with BotFather
+// and obtaining the target staff group's chat ID.
+return [
+    'bot_token' => 'YOUR_TELEGRAM_BOT_TOKEN',
+    'chat_id' => 'YOUR_STAFF_GROUP_CHAT_ID'
+];
+?>
