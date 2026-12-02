@@ -858,7 +858,17 @@
         <div class="form-group"><label for="productPrice">UNIT PRICE (RM)</label><input id="productPrice" name="price" type="number" min="0.01" step="0.01" required placeholder="8.50"></div>
         <div class="form-group"><label for="productStock">STOCK QUANTITY</label><input id="productStock" name="product_quantity" type="number" min="0" step="1" required placeholder="15"></div>
         <div class="form-group"><label for="productDescription">DESCRIPTION</label><textarea id="productDescription" name="description" rows="3" placeholder="Short product description"></textarea></div>
-        <div class="form-group"><label for="productImage">IMAGE PATH (OPTIONAL)</label><input id="productImage" name="image_path" type="text" maxlength="255" placeholder="images/product-name.jpg"></div>
+        <div class="form-group">
+          <label for="productImageFile">PRODUCT IMAGE</label>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <div id="productImagePreviewBox" class="product-thumb" style="width:60px;height:60px;overflow:hidden;flex-shrink:0;">🥐</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+              <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" style="padding:8px 10px;">
+              <span class="field-hint" style="margin-top:0;">Choose a JPG, PNG, WEBP, or GIF (max 5 MB), or enter a path below.</span>
+            </div>
+          </div>
+          <input id="productImage" name="image_path" type="text" maxlength="255" placeholder="images/product-name.jpg (auto-filled when uploaded)">
+        </div>
         <div class="form-group">
     <label for="availableBranch">AVAILABLE BRANCH</label>
     <select id="availableBranch" name="available_branch">
@@ -1442,30 +1452,79 @@
     try{const data=await request('list');products=data.products||[];renderProducts();const activeCount=products.filter(p=>Number(p.is_active)===1).length,archivedCount=products.filter(p=>Number(p.is_active)===0).length;$('kpiActiveMenu').textContent=activeCount;$('kpiActiveMenuSub').textContent=`${archivedCount} archived item${archivedCount===1?'':'s'}`;message(`${activeCount} active and ${archivedCount} archived product(s).`);}
     catch(e){$('catalogList').innerHTML='<div class="catalog-item">Could not load products. Check admin_catalog.php and the PHP error log.</div>';message(e.message,true);}
   }
+  function setProductPreview(src){
+    const box=$('productImagePreviewBox');
+    if(!box)return;
+    if(src){
+      box.innerHTML=`<img src="${esc(src)}" alt="Preview" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">`;
+    }else{
+      box.textContent='🥐';
+    }
+  }
+  let previewObjectUrl=null;
+  $('productImageFile').addEventListener('change',e=>{
+    if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
+    const file=e.target.files&&e.target.files[0];
+    if(file){
+      previewObjectUrl=URL.createObjectURL(file);
+      setProductPreview(previewObjectUrl);
+    }else{
+      setProductPreview($('productImage').value.trim());
+    }
+  });
+  $('productImage').addEventListener('input',()=>{
+    if(!($('productImageFile').files&&$('productImageFile').files[0])){
+      setProductPreview($('productImage').value.trim());
+    }
+  });
   window.openProductModal=function(id=null){
     $('productForm').reset();$('productId').value='';$('productFormMessage').textContent='';
+    if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;}
+    $('productImageFile').value='';
+    setProductPreview('');
     $('productModalTitle').textContent=id?'Edit bakery item':'Add new bakery item';
     $('productSaveButton').textContent=id?'UPDATE PRODUCT':'SAVE PRODUCT TO MENU';
     if(id){const p=products.find(x=>Number(x.product_id)===Number(id));if(!p)return;
       $('productId').value=p.product_id;$('productName').value=p.product_name;$('productCategory').value=p.category||'';$('productPrice').value=p.price;$('productStock').value=p.product_quantity;$('productDescription').value=p.description||'';$('productImage').value=p.image_path||'';
       $('availableBranch').value = p.available_branch || 'All';
+      setProductPreview(p.image_path||'');
     }
     openModal('productModal');
   };
   $('productForm').addEventListener('submit',async e=>{
-    e.preventDefault();$('productFormMessage').textContent='Saving…';
-    const payload = {
-    product_id: $('productId').value,
-    product_name: $('productName').value.trim(),
-    category: $('productCategory').value.trim(),
-    price: $('productPrice').value,
-    product_quantity: $('productStock').value,
-    description: $('productDescription').value.trim(),
-    image_path: $('productImage').value.trim(),
-    available_branch: $('availableBranch').value
-};
-    try{await request('save',payload);closeModal('productModal');await load();message('Product saved successfully.');}
+    e.preventDefault();
+    const saveBtn=$('productSaveButton');
+    saveBtn.disabled=true;
+    $('productFormMessage').textContent='Saving…';
+    try{
+      let imagePath=$('productImage').value.trim();
+      const file=$('productImageFile').files&&$('productImageFile').files[0];
+      if(file){
+        $('productFormMessage').textContent='Uploading image…';
+        const fd=new FormData();
+        fd.append('action','upload_image');
+        fd.append('product_image',file);
+        const upRes=await fetch(api,{method:'POST',credentials:'same-origin',body:fd});
+        const upData=await upRes.json();
+        if(!upRes.ok||!upData.success)throw new Error(upData.message||'Image upload failed.');
+        imagePath=upData.image_path;
+        $('productImage').value=imagePath;
+      }
+      $('productFormMessage').textContent='Saving product…';
+      const payload = {
+        product_id: $('productId').value,
+        product_name: $('productName').value.trim(),
+        category: $('productCategory').value.trim(),
+        price: $('productPrice').value,
+        product_quantity: $('productStock').value,
+        description: $('productDescription').value.trim(),
+        image_path: imagePath,
+        available_branch: $('availableBranch').value
+      };
+      await request('save',payload);closeModal('productModal');await load();message('Product saved successfully.');
+    }
     catch(err){$('productFormMessage').textContent=err.message;}
+    finally{saveBtn.disabled=false;}
   });
   $('catalogFilters').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=b.dataset.category;renderProducts();});
   $('catalogActiveView').addEventListener('click',()=>{showArchived=false;activeCategory='all';$('catalogActiveView').classList.add('active');$('catalogArchivedView').classList.remove('active');renderProducts();});

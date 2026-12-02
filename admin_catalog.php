@@ -107,6 +107,75 @@ try {
     }
 
     // =====================================
+    // UPLOAD PRODUCT IMAGE (MULTIPART)
+    // =====================================
+
+    if (isset($_FILES['product_image']) && (($_POST['action'] ?? '') === 'upload_image')) {
+        $file = $_FILES['product_image'];
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            respond([
+                'success' => false,
+                'message' => 'Image upload failed. Please choose a valid image file.'
+            ], 400);
+        }
+
+        $maxBytes = 5 * 1024 * 1024; // 5 MB
+        if (($file['size'] ?? 0) <= 0 || ($file['size'] ?? 0) > $maxBytes) {
+            respond([
+                'success' => false,
+                'message' => 'Image must be smaller than 5 MB.'
+            ], 400);
+        }
+
+        $tmpPath = (string)($file['tmp_name'] ?? '');
+        $mime = '';
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo) {
+                $mime = (string)finfo_file($finfo, $tmpPath);
+                finfo_close($finfo);
+            }
+        } elseif (function_exists('mime_content_type')) {
+            $mime = (string)mime_content_type($tmpPath);
+        }
+
+        $extMap = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+            'image/gif' => 'gif',
+        ];
+        if (!isset($extMap[$mime])) {
+            respond([
+                'success' => false,
+                'message' => 'Unsupported image type. Please upload a JPG, PNG, WEBP, or GIF file.'
+            ], 400);
+        }
+
+        $uploadDir = __DIR__ . '/images';
+        if (!is_dir($uploadDir) && !@mkdir($uploadDir, 0755, true)) {
+            respond([
+                'success' => false,
+                'message' => 'Could not create the images upload directory.'
+            ], 500);
+        }
+
+        $filename = 'product-' . date('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.' . $extMap[$mime];
+        $destPath = $uploadDir . '/' . $filename;
+        if (!@move_uploaded_file($tmpPath, $destPath)) {
+            respond([
+                'success' => false,
+                'message' => 'Could not save uploaded image. Check folder permissions.'
+            ], 500);
+        }
+
+        respond([
+            'success' => true,
+            'image_path' => 'images/' . $filename
+        ]);
+    }
+
+    // =====================================
     // READ JSON INPUT
     // =====================================
 
