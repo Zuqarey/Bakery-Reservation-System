@@ -25,19 +25,28 @@ COZY BAKE - DATABASE AND NOTIFICATION SETUP
    If the migration has not been run, the widget explains what is missing; it does
    not stop checkout or reservations.
 
-5. EMAIL
-   PHP mail() must have a working mail transport. Copy email_config.php.example to
-   email_config.php and set a sender address you control. Configure SMTP/sendmail
-   in XAMPP's php.ini/sendmail.ini or use a trusted relay. Do not put your email
-   account password in this project. For Gmail, use an app password only in the
-   local mail transport configuration, not in website source code.
-   Email is best-effort: a mail transport failure is logged and will not cancel
-   an order or reservation. Check Apache's PHP error log if delivery fails.
+5. GMAIL SMTP (RECOMMENDED — CONFIGURE IN ADMIN PORTAL)
+   Log in to the Admin Portal (admin_dashboard.php) and open the "Integrations" tab.
+   - Turn on 2-Step Verification on your Google Account and create a 16-character
+     App Password at https://myaccount.google.com/apppasswords.
+   - Enter your Gmail address, App Password, and sender name, choose STARTTLS (587)
+     or SSL/TLS (465), toggle the events you want (new orders, new reservations,
+     order/reservation status updates), click "Save Gmail Settings", then click
+     "Send Test Email".
+   - Settings are stored locally in email_config.php (ignored by Git via .gitignore).
+   - No XAMPP php.ini / sendmail.ini edits are required; smtp_mailer.php connects
+     directly to smtp.gmail.com over TLS/SSL.
+   - Email is best-effort: a delivery error is logged and will never cancel an order
+     or reservation.
 
-6. TELEGRAM (optional, as requested in the chat)
-   Create a Telegram bot using BotFather, add it to the staff group, and copy
-   telegram_config.php.example to telegram_config.php. Fill bot_token and chat_id.
-   The bot sends staff alerts for new orders/reservations. Keep the token private.
+6. TELEGRAM BOT (CONFIGURE IN ADMIN PORTAL)
+   Log in to the Admin Portal (admin_dashboard.php) and open the "Integrations" tab.
+   - Message @BotFather on Telegram, send /newbot, and paste the Bot Token.
+   - Start a chat with your bot (or add it to your staff group) and send /start.
+   - Click "Detect Chat ID" to pick your chat/group automatically, toggle which
+     events should alert Telegram, click "Save Telegram Settings", then click
+     "Send Test Message".
+   - Settings are stored locally in telegram_config.php (ignored by Git via .gitignore).
 
 7. TEST
    - Start Apache and MySQL in XAMPP.

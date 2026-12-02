@@ -1,8 +1,15 @@
 <?php
-// Copy to telegram_config.php after creating a Telegram bot with BotFather
-// and obtaining the target staff group's chat ID.
+// Copy to telegram_config.php (or configure directly in Admin Portal > Integrations)
+// after creating a Telegram bot with @BotFather and obtaining the target chat/group ID.
 return [
+    'enabled' => false,
     'bot_token' => 'YOUR_TELEGRAM_BOT_TOKEN',
-    'chat_id' => 'YOUR_STAFF_GROUP_CHAT_ID'
+    'chat_id' => 'YOUR_STAFF_GROUP_CHAT_ID',
+    'events' => [
+        'new_order' => true,
+        'new_reservation' => true,
+        'order_status' => false,
+        'reservation_status' => false,
+    ],
 ];
 ?>

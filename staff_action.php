@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/notification_helpers.php';
 $activeStaffCheck = $conn->prepare("SELECT status FROM staff WHERE staff_id = ? LIMIT 1");
 $activeStaffId = (int)$_SESSION['staff_id'];
 $activeStaffCheck->bind_param('i', $activeStaffId);
@@ -76,6 +77,28 @@ try {
             http_response_code(500);
             echo json_encode(['success' => false, 'message' => 'Order status could not be saved.']);
             exit;
+        }
+        try {
+            $custStmt = $conn->prepare('SELECT o.customer_id, c.full_name, c.email FROM orders o LEFT JOIN customer c ON c.customer_id = o.customer_id WHERE o.order_id = ? LIMIT 1');
+            $custStmt->bind_param('i', $orderId);
+            $custStmt->execute();
+            $custRow = $custStmt->get_result()->fetch_assoc();
+            if ($custRow && !empty($custRow['customer_id'])) {
+                $statusLabels = [
+                    'NEW' => 'Received',
+                    'PREPARING' => 'Being Prepared',
+                    'READY' => 'Ready for Pickup',
+                    'COMPLETED' => 'Completed',
+                ];
+                $friendlyStatus = $statusLabels[$status] ?? $status;
+                $custName = (string)($custRow['full_name'] ?? 'Customer');
+                $custEmail = (string)($custRow['email'] ?? '');
+                $noticeMsg = 'Hi ' . $custName . ', your order #' . $orderId . ' status has been updated to: ' . $friendlyStatus . '.';
+                bakeryNotify($conn, 'customer', (int)$custRow['customer_id'], 'Order #' . $orderId . ' — ' . $friendlyStatus, $noticeMsg, $custEmail, 'order_status');
+                bakeryTelegramNotify('Order #' . $orderId . ' (' . $custName . ') marked as ' . $friendlyStatus . '.', 'Order Status Updated', 'order_status');
+            }
+        } catch (Throwable $notifyErr) {
+            error_log('Order status notification error: ' . $notifyErr->getMessage());
         }
         echo json_encode(['success' => true]);
         exit;

@@ -1,9 +1,21 @@
 <?php
-// Copy this file to email_config.php and set a real sender address.
-// This only supplies the From header; configure a mail transport in php.ini
-// (XAMPP sendmail or a trusted SMTP relay) for actual delivery.
+// Copy this file to email_config.php (or configure directly in Admin Portal > Integrations).
+// For Gmail, enable 2-Step Verification and generate a 16-character App Password at:
+// https://myaccount.google.com/apppasswords
 return [
-    'from_email' => 'notifications@your-domain.example',
-    'from_name' => 'Cozy Bake'
+    'enabled' => false,
+    'smtp_host' => 'smtp.gmail.com',
+    'smtp_port' => 587,
+    'smtp_encryption' => 'tls', // 'tls' (port 587) or 'ssl' (port 465)
+    'smtp_username' => 'your-bakery@gmail.com',
+    'smtp_password' => 'YOUR_GMAIL_APP_PASSWORD',
+    'from_email' => 'your-bakery@gmail.com',
+    'from_name' => 'Cozy Bake',
+    'events' => [
+        'new_order' => true,
+        'new_reservation' => true,
+        'order_status' => true,
+        'reservation_status' => true,
+    ],
 ];
 ?>

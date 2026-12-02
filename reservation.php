@@ -85,8 +85,8 @@ try {
     $customerInfo->execute();
     $customerRow = $customerInfo->get_result()->fetch_assoc() ?: ['full_name'=>'Customer','email'=>''];
     $reservationNotice = 'Reservation RES' . str_pad((string)$reservationId, 5, '0', STR_PAD_LEFT) . ' at ' . $outlet . ' on ' . $date . ' ' . $time . ' for ' . $guests . ' guest(s) has been received. Status: Pending.';
-    bakeryNotify($conn, 'customer', $customerId, 'Reservation received', $reservationNotice, (string)$customerRow['email']);
-    bakeryNotifyActiveStaff($conn, 'New table reservation', 'Reservation RES' . str_pad((string)$reservationId, 5, '0', STR_PAD_LEFT) . ' at ' . $outlet . ' on ' . $date . ' ' . $time . '.');
+    bakeryNotify($conn, 'customer', $customerId, 'Reservation received', $reservationNotice, (string)$customerRow['email'], 'new_reservation');
+    bakeryNotifyActiveStaff($conn, 'New table reservation', 'Reservation RES' . str_pad((string)$reservationId, 5, '0', STR_PAD_LEFT) . ' from ' . (string)$customerRow['full_name'] . ' at ' . $outlet . ' on ' . $date . ' ' . $time . ' (' . $guests . ' guest(s), Table ' . $tableName . ').', 'new_reservation');
 
     respond(201, [
         'success' => true,

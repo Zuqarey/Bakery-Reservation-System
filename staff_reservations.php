@@ -7,6 +7,7 @@ if (empty($_SESSION['staff_logged_in']) || empty($_SESSION['staff_id']) || ($_SE
     exit;
 }
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/notification_helpers.php';
 $activeStaffCheck = $conn->prepare("SELECT status FROM staff WHERE staff_id = ? LIMIT 1");
 $activeStaffId = (int)$_SESSION['staff_id'];
 $activeStaffCheck->bind_param('i', $activeStaffId);
@@ -49,6 +50,23 @@ try {
                 echo json_encode(['success' => false, 'message' => 'Reservation status could not be saved.']);
                 exit;
             }
+        }
+        try {
+            $infoStmt = $conn->prepare('SELECT r.customer_id, r.outlet, r.reservation_date, r.reservation_time, r.guests, r.table_name, c.full_name, c.email FROM reservation r LEFT JOIN customer c ON c.customer_id = r.customer_id WHERE r.reservation_id = ? LIMIT 1');
+            $infoStmt->bind_param('i', $reservationId);
+            $infoStmt->execute();
+            $resRow = $infoStmt->get_result()->fetch_assoc();
+            if ($resRow && !empty($resRow['customer_id'])) {
+                $resCode = 'RES' . str_pad((string)$reservationId, 5, '0', STR_PAD_LEFT);
+                $custName = (string)($resRow['full_name'] ?? 'Customer');
+                $custEmail = (string)($resRow['email'] ?? '');
+                $resTime = substr((string)($resRow['reservation_time'] ?? ''), 0, 5);
+                $noticeMsg = 'Hi ' . $custName . ', your table reservation ' . $resCode . ' at ' . (string)$resRow['outlet'] . ' on ' . (string)$resRow['reservation_date'] . ' ' . $resTime . ' (Table ' . (string)$resRow['table_name'] . ') is now ' . $status . '.';
+                bakeryNotify($conn, 'customer', (int)$resRow['customer_id'], 'Reservation ' . $resCode . ' — ' . $status, $noticeMsg, $custEmail, 'reservation_status');
+                bakeryTelegramNotify('Reservation ' . $resCode . ' (' . $custName . ', ' . (string)$resRow['outlet'] . ') updated to ' . $status . '.', 'Reservation Status Updated', 'reservation_status');
+            }
+        } catch (Throwable $notifyErr) {
+            error_log('Reservation status notification error: ' . $notifyErr->getMessage());
         }
         echo json_encode(['success' => true, 'reservation_id' => $reservationId, 'status' => $status]);
         exit;

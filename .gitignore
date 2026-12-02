@@ -1,0 +1,3 @@
+# Local integration credentials (do not commit secrets)
+email_config.php
+telegram_config.php

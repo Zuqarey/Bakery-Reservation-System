@@ -184,8 +184,8 @@ try {
 
     // Best-effort notifications run only after the order transaction commits.
     $orderNotice = 'Your order #' . $orderId . ' (' . $receiptNo . ') has been received. Total: RM ' . number_format($total, 2) . '. Status: ' . $paymentStatus . '.';
-    bakeryNotify($conn, 'customer', $customerId, 'Order received', $orderNotice, (string)$customer['email']);
-    bakeryNotifyActiveStaff($conn, 'New customer order', 'Order #' . $orderId . ' from ' . (string)$customer['full_name'] . '. Total RM ' . number_format($total, 2) . '.');
+    bakeryNotify($conn, 'customer', $customerId, 'Order received', $orderNotice, (string)$customer['email'], 'new_order');
+    bakeryNotifyActiveStaff($conn, 'New customer order', 'Order #' . $orderId . ' (' . $receiptNo . ') from ' . (string)$customer['full_name'] . '. Total: RM ' . number_format($total, 2) . '.', 'new_order');
 
     respond(201, [
         'success' => true,

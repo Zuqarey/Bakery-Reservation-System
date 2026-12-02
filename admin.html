@@ -173,9 +173,48 @@
     .stat-card label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; display: block; margin-bottom: 6px; }
     .stat-card div { font-size: 20px; font-weight: 700; color: var(--text-dark); }
 
+    /* INTEGRATIONS (TELEGRAM & GMAIL) */
+    .integrations-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+    .integration-card { background: var(--surface-white); border: 1px solid var(--border-soft); border-radius: 20px; padding: 26px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 18px; }
+    .integration-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft); }
+    .integration-brand { display: flex; align-items: center; gap: 14px; }
+    .integration-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .integration-icon.telegram { background: #E3F3FC; color: #1B87C4; }
+    .integration-icon.gmail { background: #FDECEB; color: #C53929; }
+    .integration-brand h3 { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 2px; }
+    .integration-brand p { font-size: 12.5px; color: var(--text-muted); }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; background: #FDFBF7; border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 16px; }
+    .toggle-row span { font-size: 13.5px; font-weight: 600; color: var(--text-dark); }
+    .cozy-switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .cozy-switch input { opacity: 0; width: 0; height: 0; }
+    .cozy-slider { position: absolute; cursor: pointer; inset: 0; background: #D7C9BC; border-radius: 999px; transition: 0.2s; }
+    .cozy-slider::before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #FFF; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+    .cozy-switch input:checked + .cozy-slider { background: var(--espresso); }
+    .cozy-switch input:checked + .cozy-slider::before { transform: translateX(20px); }
+    .inline-field { display: flex; gap: 10px; align-items: center; }
+    .inline-field input { flex: 1; }
+    .form-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .event-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .event-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-dark); background: #FDFBF7; border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+    .event-check input { width: auto; accent-color: var(--espresso); }
+    .chat-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chat-chip { background: #EFE5D8; color: var(--espresso); border: 1px solid #DFD3C6; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .chat-chip:hover { background: var(--espresso); color: #FFF; }
+    .integration-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 6px; }
+    .integration-feedback { font-size: 13px; padding: 10px 14px; border-radius: 10px; display: none; line-height: 1.45; }
+    .integration-feedback.show { display: block; }
+    .integration-feedback.ok { background: var(--badge-green-bg); color: var(--badge-green-text); }
+    .integration-feedback.err { background: var(--badge-red-bg); color: var(--badge-red-text); }
+    .integration-feedback.info { background: #FDF4E7; color: var(--espresso); }
+    .setup-guide { background: #FDFBF7; border: 1px dashed #D8C7B6; border-radius: 12px; padding: 12px 15px; font-size: 12.5px; color: var(--text-muted); line-height: 1.55; }
+    .setup-guide summary { cursor: pointer; font-weight: 700; color: var(--espresso); }
+    .setup-guide ol { margin: 8px 0 0 18px; }
+    .field-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 5px; }
+
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .split-grid { grid-template-columns: 1fr; }
+      .split-grid, .integrations-grid { grid-template-columns: 1fr; }
+      .form-two-col, .event-grid { grid-template-columns: 1fr; }
     }
 
     /* PRINT / PDF REPORT TEMPLATE */
@@ -365,6 +404,14 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             </span>
             <span class="nav-label">Orders & Reports</span>
+          </a>
+        </li>
+        <li>
+          <a class="nav-item" onclick="switchTab('integrations', 'TELEGRAM & GMAIL', this)">
+            <span class="nav-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+            </span>
+            <span class="nav-label">Integrations</span>
           </a>
         </li>
       </ul>
@@ -635,6 +682,163 @@
         </div>
       </section>
 
+      <!-- ==========================================
+           TAB 5: TELEGRAM & GMAIL INTEGRATIONS
+           ========================================== -->
+      <section id="tab-integrations" class="page-section">
+        <div class="eyebrow">NOTIFICATION CHANNELS</div>
+        <h1 class="script-heading">Telegram &amp; Gmail</h1>
+        <p class="page-subtitle">Connect your Telegram Bot for instant staff alerts and Gmail SMTP for automated customer confirmations &amp; status updates.</p>
+
+        <div class="integrations-grid">
+          <!-- TELEGRAM CARD -->
+          <form class="integration-card" id="telegramIntegrationForm">
+            <div class="integration-head">
+              <div class="integration-brand">
+                <div class="integration-icon telegram">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                </div>
+                <div>
+                  <h3>Telegram Bot</h3>
+                  <p>Instant alerts to your staff chat or group</p>
+                </div>
+              </div>
+              <span class="status-pill pill-yellow" id="tgStatusBadge">Not configured</span>
+            </div>
+
+            <div class="toggle-row">
+              <span>Enable Telegram notifications</span>
+              <label class="cozy-switch">
+                <input type="checkbox" id="tgEnabled">
+                <span class="cozy-slider"></span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="tgBotToken">Bot Token</label>
+              <input type="password" id="tgBotToken" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" autocomplete="off">
+              <div class="field-hint" id="tgTokenHint">Get a bot token from @BotFather on Telegram.</div>
+            </div>
+
+            <div class="form-group">
+              <label for="tgChatId">Target Chat / Group ID</label>
+              <div class="inline-field">
+                <input type="text" id="tgChatId" placeholder="-1001234567890 or 123456789" autocomplete="off">
+                <button type="button" class="btn-soft" id="tgDetectBtn">Detect Chat ID</button>
+              </div>
+              <div class="chat-picker" id="tgChatPicker"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Trigger Events</label>
+              <div class="event-grid">
+                <label class="event-check"><input type="checkbox" id="tgEvtNewOrder" checked> New orders</label>
+                <label class="event-check"><input type="checkbox" id="tgEvtNewRes" checked> New reservations</label>
+                <label class="event-check"><input type="checkbox" id="tgEvtOrderStatus"> Order status updates</label>
+                <label class="event-check"><input type="checkbox" id="tgEvtResStatus"> Reservation updates</label>
+              </div>
+            </div>
+
+            <div class="integration-feedback" id="tgFeedback" role="status" aria-live="polite"></div>
+
+            <div class="integration-actions">
+              <button type="submit" class="btn-primary" id="tgSaveBtn">Save Telegram Settings</button>
+              <button type="button" class="btn-soft" id="tgTestBtn">Send Test Message</button>
+            </div>
+
+            <details class="setup-guide">
+              <summary>How to connect Telegram in 3 steps</summary>
+              <ol>
+                <li>Message <strong>@BotFather</strong> on Telegram, send <code>/newbot</code>, and copy the Bot Token above.</li>
+                <li>Start a chat with your new bot (or add it to your staff group) and send any message like <code>/start</code>.</li>
+                <li>Click <strong>Detect Chat ID</strong> above to pick your chat, then click <strong>Save</strong> and <strong>Send Test Message</strong>.</li>
+              </ol>
+            </details>
+          </form>
+
+          <!-- GMAIL SMTP CARD -->
+          <form class="integration-card" id="gmailIntegrationForm">
+            <div class="integration-head">
+              <div class="integration-brand">
+                <div class="integration-icon gmail">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                </div>
+                <div>
+                  <h3>Gmail SMTP</h3>
+                  <p>Order receipts, reservation confirmations &amp; alerts</p>
+                </div>
+              </div>
+              <span class="status-pill pill-yellow" id="gmailStatusBadge">Not configured</span>
+            </div>
+
+            <div class="toggle-row">
+              <span>Enable Gmail email notifications</span>
+              <label class="cozy-switch">
+                <input type="checkbox" id="gmailEnabled">
+                <span class="cozy-slider"></span>
+              </label>
+            </div>
+
+            <div class="form-two-col">
+              <div class="form-group">
+                <label for="gmailUsername">Gmail Address</label>
+                <input type="email" id="gmailUsername" placeholder="cozybake@gmail.com" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label for="gmailFromName">Sender Name</label>
+                <input type="text" id="gmailFromName" placeholder="Cozy Bake" value="Cozy Bake">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="gmailPassword">Gmail App Password (16 characters)</label>
+              <input type="password" id="gmailPassword" placeholder="xxxx xxxx xxxx xxxx" autocomplete="new-password">
+              <div class="field-hint" id="gmailPassHint">Use a Google App Password (not your normal Gmail login password).</div>
+            </div>
+
+            <div class="form-two-col">
+              <div class="form-group">
+                <label for="gmailEncryption">SMTP Security &amp; Port</label>
+                <select id="gmailEncryption">
+                  <option value="tls|587">STARTTLS — Port 587 (Recommended)</option>
+                  <option value="ssl|465">SSL/TLS — Port 465</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="gmailTestRecipient">Test Recipient Email</label>
+                <input type="email" id="gmailTestRecipient" placeholder="Leave blank to send to self">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Trigger Events</label>
+              <div class="event-grid">
+                <label class="event-check"><input type="checkbox" id="gmailEvtNewOrder" checked> New orders</label>
+                <label class="event-check"><input type="checkbox" id="gmailEvtNewRes" checked> New reservations</label>
+                <label class="event-check"><input type="checkbox" id="gmailEvtOrderStatus" checked> Order status updates</label>
+                <label class="event-check"><input type="checkbox" id="gmailEvtResStatus" checked> Reservation updates</label>
+              </div>
+            </div>
+
+            <div class="integration-feedback" id="gmailFeedback" role="status" aria-live="polite"></div>
+
+            <div class="integration-actions">
+              <button type="submit" class="btn-primary" id="gmailSaveBtn">Save Gmail Settings</button>
+              <button type="button" class="btn-soft" id="gmailTestBtn">Send Test Email</button>
+            </div>
+
+            <details class="setup-guide">
+              <summary>How to create a Gmail App Password</summary>
+              <ol>
+                <li>Go to your <strong>Google Account &gt; Security</strong> and turn on <strong>2-Step Verification</strong>.</li>
+                <li>Search for <strong>App passwords</strong> (or open <code>myaccount.google.com/apppasswords</code>).</li>
+                <li>Create an app password named <em>Cozy Bake</em>, paste the 16-character code above, and click <strong>Save</strong> + <strong>Send Test Email</strong>.</li>
+              </ol>
+            </details>
+          </form>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -844,7 +1048,8 @@
       overview: { title: 'EXECUTIVE OVERVIEW', navIndex: 0 },
       catalog:  { title: 'MENU & CATALOG', navIndex: 1 },
       users:    { title: 'STAFF & USERS', navIndex: 2 },
-      reports:  { title: 'FINANCIAL REPORTS', navIndex: 3 }
+      reports:  { title: 'FINANCIAL REPORTS', navIndex: 3 },
+      integrations: { title: 'TELEGRAM & GMAIL', navIndex: 4 }
     };
     let currentTab = 'overview';
 
@@ -1334,6 +1539,226 @@ document.getElementById('changePasswordForm').addEventListener('submit', async f
     btn.disabled = false;
   }
 });
+</script>
+
+<script>
+(function initAdminIntegrations() {
+  const tgForm = document.getElementById('telegramIntegrationForm');
+  const gmailForm = document.getElementById('gmailIntegrationForm');
+  if (!tgForm || !gmailForm) return;
+
+  const $ = (id) => document.getElementById(id);
+
+  function showFeedback(el, msg, type) {
+    el.textContent = msg;
+    el.className = 'integration-feedback show ' + (type || 'info');
+  }
+
+  function setStatusPill(el, enabled, configured) {
+    if (enabled && configured) {
+      el.textContent = 'Connected';
+      el.className = 'status-pill pill-green';
+    } else if (configured && !enabled) {
+      el.textContent = 'Paused';
+      el.className = 'status-pill pill-orange';
+    } else {
+      el.textContent = 'Not configured';
+      el.className = 'status-pill pill-yellow';
+    }
+  }
+
+  function applyState(data) {
+    if (data.telegram) {
+      const tg = data.telegram;
+      setStatusPill($('tgStatusBadge'), tg.enabled, tg.configured);
+      $('tgEnabled').checked = !!tg.enabled;
+      $('tgChatId').value = tg.chat_id || '';
+      $('tgBotToken').value = '';
+      $('tgBotToken').placeholder = tg.has_token
+        ? ('Saved (' + tg.token_masked + ') — leave blank to keep')
+        : '123456789:ABCdefGHIjklMNOpqrsTUVwxyz';
+      $('tgTokenHint').textContent = tg.has_token
+        ? 'A Bot Token is already saved. Leave blank to keep it, or paste a new token to replace it.'
+        : 'Get a bot token from @BotFather on Telegram.';
+      $('tgEvtNewOrder').checked = !!(tg.events && tg.events.new_order);
+      $('tgEvtNewRes').checked = !!(tg.events && tg.events.new_reservation);
+      $('tgEvtOrderStatus').checked = !!(tg.events && tg.events.order_status);
+      $('tgEvtResStatus').checked = !!(tg.events && tg.events.reservation_status);
+    }
+
+    if (data.gmail) {
+      const gm = data.gmail;
+      setStatusPill($('gmailStatusBadge'), gm.enabled, gm.configured);
+      $('gmailEnabled').checked = !!gm.enabled;
+      $('gmailUsername').value = gm.smtp_username || '';
+      $('gmailFromName').value = gm.from_name || 'Cozy Bake';
+      $('gmailPassword').value = '';
+      $('gmailPassword').placeholder = gm.has_password
+        ? ('Saved (' + gm.password_masked + ') — leave blank to keep')
+        : 'xxxx xxxx xxxx xxxx';
+      $('gmailPassHint').textContent = gm.has_password
+        ? 'An App Password is already saved. Leave blank to keep it, or paste a new 16-character code.'
+        : 'Use a Google App Password (not your normal Gmail login password).';
+      const encKey = (gm.smtp_encryption === 'ssl' || Number(gm.smtp_port) === 465) ? 'ssl|465' : 'tls|587';
+      $('gmailEncryption').value = encKey;
+      $('gmailEvtNewOrder').checked = !!(gm.events && gm.events.new_order);
+      $('gmailEvtNewRes').checked = !!(gm.events && gm.events.new_reservation);
+      $('gmailEvtOrderStatus').checked = !!(gm.events && gm.events.order_status);
+      $('gmailEvtResStatus').checked = !!(gm.events && gm.events.reservation_status);
+    }
+  }
+
+  async function api(action, payload) {
+    const opts = { credentials: 'same-origin', cache: 'no-store' };
+    if (payload !== undefined) {
+      opts.method = 'POST';
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(payload);
+    }
+    const res = await fetch('admin_integrations.php?action=' + encodeURIComponent(action), opts);
+    const data = await res.json().catch(() => ({ success: false, message: 'Invalid server response.' }));
+    if (!res.ok || !data.success) {
+      throw new Error(data.message || 'Request failed.');
+    }
+    return data;
+  }
+
+  function getTelegramPayload() {
+    return {
+      enabled: $('tgEnabled').checked,
+      bot_token: $('tgBotToken').value.trim(),
+      chat_id: $('tgChatId').value.trim(),
+      events: {
+        new_order: $('tgEvtNewOrder').checked,
+        new_reservation: $('tgEvtNewRes').checked,
+        order_status: $('tgEvtOrderStatus').checked,
+        reservation_status: $('tgEvtResStatus').checked
+      }
+    };
+  }
+
+  function getGmailPayload() {
+    const [enc, port] = ($('gmailEncryption').value || 'tls|587').split('|');
+    return {
+      enabled: $('gmailEnabled').checked,
+      smtp_host: 'smtp.gmail.com',
+      smtp_port: Number(port || 587),
+      smtp_encryption: enc || 'tls',
+      smtp_username: $('gmailUsername').value.trim(),
+      smtp_password: $('gmailPassword').value.trim(),
+      from_email: $('gmailUsername').value.trim(),
+      from_name: $('gmailFromName').value.trim() || 'Cozy Bake',
+      test_email: $('gmailTestRecipient').value.trim(),
+      events: {
+        new_order: $('gmailEvtNewOrder').checked,
+        new_reservation: $('gmailEvtNewRes').checked,
+        order_status: $('gmailEvtOrderStatus').checked,
+        reservation_status: $('gmailEvtResStatus').checked
+      }
+    };
+  }
+
+  tgForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('tgSaveBtn');
+    const fb = $('tgFeedback');
+    btn.disabled = true;
+    showFeedback(fb, 'Saving Telegram settings…', 'info');
+    try {
+      const data = await api('save_telegram', getTelegramPayload());
+      applyState(data);
+      showFeedback(fb, data.message || 'Telegram settings saved.', 'ok');
+    } catch (err) {
+      showFeedback(fb, err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('tgDetectBtn').addEventListener('click', async () => {
+    const btn = $('tgDetectBtn');
+    const fb = $('tgFeedback');
+    const picker = $('tgChatPicker');
+    btn.disabled = true;
+    picker.replaceChildren();
+    showFeedback(fb, 'Checking recent Telegram chats for your bot…', 'info');
+    try {
+      const data = await api('detect_telegram_chats', { bot_token: $('tgBotToken').value.trim() });
+      showFeedback(fb, data.message, data.chats && data.chats.length ? 'ok' : 'info');
+      (data.chats || []).forEach((c) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chat-chip';
+        chip.textContent = `${c.label} (${c.type}: ${c.chat_id})`;
+        chip.addEventListener('click', () => {
+          $('tgChatId').value = c.chat_id;
+          showFeedback(fb, `Selected "${c.label}" (${c.chat_id}). Click Save Telegram Settings to apply.`, 'ok');
+        });
+        picker.appendChild(chip);
+      });
+    } catch (err) {
+      showFeedback(fb, err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('tgTestBtn').addEventListener('click', async () => {
+    const btn = $('tgTestBtn');
+    const fb = $('tgFeedback');
+    btn.disabled = true;
+    showFeedback(fb, 'Sending test Telegram message…', 'info');
+    try {
+      const data = await api('test_telegram', getTelegramPayload());
+      showFeedback(fb, data.message || 'Test message sent!', 'ok');
+    } catch (err) {
+      showFeedback(fb, err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  gmailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('gmailSaveBtn');
+    const fb = $('gmailFeedback');
+    btn.disabled = true;
+    showFeedback(fb, 'Saving Gmail SMTP settings…', 'info');
+    try {
+      const data = await api('save_gmail', getGmailPayload());
+      applyState(data);
+      showFeedback(fb, data.message || 'Gmail settings saved.', 'ok');
+    } catch (err) {
+      showFeedback(fb, err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('gmailTestBtn').addEventListener('click', async () => {
+    const btn = $('gmailTestBtn');
+    const fb = $('gmailFeedback');
+    btn.disabled = true;
+    showFeedback(fb, 'Connecting to Gmail SMTP and sending test email…', 'info');
+    try {
+      const data = await api('test_gmail', getGmailPayload());
+      showFeedback(fb, data.message || 'Test email sent!', 'ok');
+    } catch (err) {
+      showFeedback(fb, err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      const data = await api('get');
+      applyState(data);
+    } catch (_) {
+      // Silently ignore if not logged in or endpoint unavailable during initial load
+    }
+  });
+})();
 </script>
 
 </body>
